@@ -16,9 +16,6 @@
       --accent-soft: #eff6ff;
       --green: #10b981;
       --green-soft: #ecfdf5;
-      --amber: #f59e0b;
-      --amber-soft: #fffbeb;
-      --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -267,6 +264,11 @@
       cursor: pointer;
       text-align: center;
     }
+    .toggle-btn.has-saved {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
     .toggle-btn.active-pre {
       background: var(--accent-soft);
       border-color: #93c5fd;
@@ -341,7 +343,6 @@
       width: 100%;
       margin-top: 2px;
     }
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -469,7 +470,6 @@
     <div class="booth-list" id="boothList"></div>
   </div>
 
-  <!-- 백업/복원 모달 -->
   <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeBackupModal()">
     <div class="modal">
       <h3>데이터 백업 및 복원</h3>
@@ -640,6 +640,16 @@
       return Number(num || 0).toLocaleString("ko-KR") + "원";
     }
 
+    function hasRegisteredItems(items) {
+      return Array.isArray(items) && items.some(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
+    }
+
+    function countRegisteredItems(items) {
+      if (!Array.isArray(items)) return 0;
+      const valid = items.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
+      return valid.length > 0 ? valid.length : items.length;
+    }
+
     function updateSummary() {
       let preTotalItems = 0;
       let preDoneItems = 0;
@@ -653,18 +663,20 @@
       INITIAL_BOOTHS.forEach(b => {
         const d = state[b.id];
         if (!d) return;
-        if (d.preActive && d.preItems.length > 0) {
+        const preValid = (d.preItems || []).filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
+        if (preValid.length > 0) {
           preBoothCount++;
-          d.preItems.forEach(item => {
+          preValid.forEach(item => {
             preTotalItems++;
             if (item.done) preDoneItems++;
             const p = parseInt(item.price, 10) || 0;
             preAmountSum += p;
           });
         }
-        if (d.onsiteActive && d.onsiteItems.length > 0) {
+        const onsiteValid = (d.onsiteItems || []).filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
+        if (onsiteValid.length > 0) {
           onsiteBoothCount++;
-          d.onsiteItems.forEach(item => {
+          onsiteValid.forEach(item => {
             const p = parseInt(item.price, 10) || 0;
             onsiteAmountSum += p;
             if (!item.done) onsiteRemainSum += p;
@@ -702,14 +714,20 @@
       INITIAL_BOOTHS.forEach(b => {
         const d = state[b.id] || { customName: "", memo: "", preActive: false, preItems: [], onsiteActive: false, onsiteItems: [] };
         const displayName = d.customName || b.name;
-        const hasAny = d.preActive || d.onsiteActive;
+
+        const preHasSaved = hasRegisteredItems(d.preItems);
+        const onsiteHasSaved = hasRegisteredItems(d.onsiteItems);
+        const preCount = preHasSaved ? d.preItems.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0)).length : 0;
+        const onsiteCount = onsiteHasSaved ? d.onsiteItems.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0)).length : 0;
+
+        const hasAny = d.preActive || d.onsiteActive || preHasSaved || onsiteHasSaved;
         const hasUndone =
-          (d.preActive && d.preItems.some(i => !i.done)) ||
-          (d.onsiteActive && d.onsiteItems.some(i => !i.done));
+          ((d.preItems || []).some(i => !i.done && ((i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0)))) ||
+          ((d.onsiteItems || []).some(i => !i.done && ((i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0))));
 
         if (currentFilter === "CHECKED" && !hasAny) return;
-        if (currentFilter === "PRE" && !d.preActive) return;
-        if (currentFilter === "ONSITE" && !d.onsiteActive) return;
+        if (currentFilter === "PRE" && !(d.preActive || preHasSaved)) return;
+        if (currentFilter === "ONSITE" && !(d.onsiteActive || onsiteHasSaved)) return;
         if (currentFilter === "UNDONE" && !hasUndone) return;
         if (["파", "멸", "C", "P", "주최"].includes(currentFilter) && b.zone !== currentFilter) return;
 
@@ -726,6 +744,11 @@
         const preSub = (d.preItems || []).reduce((acc, i) => acc + (parseInt(i.price, 10) || 0), 0);
         const onsiteSub = (d.onsiteItems || []).reduce((acc, i) => acc + (parseInt(i.price, 10) || 0), 0);
 
+        const preBtnClass = d.preActive ? "active-pre" : (preHasSaved ? "has-saved" : "");
+        const onsiteBtnClass = d.onsiteActive ? "active-onsite" : (onsiteHasSaved ? "has-saved" : "");
+        const preLabel = `${d.preActive ? "✓ 선입금 수령" : "+ 선입금 수령"}${preHasSaved ? ` (${preCount})` : ""}`;
+        const onsiteLabel = `${d.onsiteActive ? "✓ 현장판매 구매" : "+ 현장판매 구매"}${onsiteHasSaved ? ` (${onsiteCount})` : ""}`;
+
         html += `
           <div class="booth-card ${hasAny ? "has-items" : ""}">
             <div class="booth-head">
@@ -736,12 +759,8 @@
               </div>
             </div>
             <div class="toggle-row">
-              <button class="toggle-btn ${d.preActive ? "active-pre" : ""}" onclick="togglePre('${b.id}')">
-                ${d.preActive ? "✓ 선입금 수령" : "+ 선입금 수령"}
-              </button>
-              <button class="toggle-btn ${d.onsiteActive ? "active-onsite" : ""}" onclick="toggleOnsite('${b.id}')">
-                ${d.onsiteActive ? "✓ 현장판매 구매" : "+ 현장판매 구매"}
-              </button>
+              <button class="toggle-btn ${preBtnClass}" onclick="togglePre('${b.id}')">${preLabel}</button>
+              <button class="toggle-btn ${onsiteBtnClass}" onclick="toggleOnsite('${b.id}')">${onsiteLabel}</button>
             </div>
         `;
 

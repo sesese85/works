@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>파데온 부스플래너 - 사랑의 MVP는 누구지?</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+      --primary: #18181b;
+      --accent: #3b82f6;
+      --accent-soft: #eff6ff;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 60px;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .top-header {
+      background: var(--card);
+      padding: 16px 16px 12px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+    .subtitle .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .main-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .main-title:hover { text-decoration: underline; }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-sm.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sum-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .sum-card.pre {
+      background: var(--accent-soft);
+    }
+    .sum-card.onsite {
+      background: var(--green-soft);
+    }
+    .sum-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #3f3f46;
+      margin-bottom: 4px;
+    }
+    .sum-main {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .sum-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-bar {
+      height: 5px;
+      background: rgba(59, 130, 246, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .sticky-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+    }
+    .tab-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-scroll::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #3f3f46;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-divider {
+      width: 1px;
+      background: var(--border);
+      margin: 2px 2px;
+      flex-shrink: 0;
+    }
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .booth-list {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .booth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .booth-card.has-items {
+      border-color: #cbd5e1;
+    }
+    .booth-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .booth-code {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .booth-code.zone-멸 { background: #fce7f3; color: #be185d; }
+    .booth-code.zone-C { background: #fef3c7; color: #b45309; }
+    .booth-code.zone-P { background: #ede9fe; color: #6d28d9; }
+    .booth-code.zone-주최 { background: #f3f4f6; color: #374151; }
+    .booth-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+      flex: 1;
+      cursor: pointer;
+    }
+    .booth-memo-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: #fafafa;
+      color: #52525b;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .toggle-btn.active-pre {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .toggle-btn.active-onsite {
+      background: var(--green-soft);
+      border-color: #6ee7b7;
+      color: #047857;
+    }
+    .section-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .section-title.pre { color: #1d4ed8; }
+    .section-title.onsite { color: #047857; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .item-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .item-check.onsite { accent-color: var(--green); }
+    .item-input {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+    }
+    .item-input.name { flex: 1; min-width: 0; }
+    .item-input.price { width: 84px; text-align: right; }
+    .item-input.done {
+      text-decoration: line-through;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      font-size: 16px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .add-item-btn {
+      border: none;
+      background: #f4f4f5;
+      color: #3f3f46;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 2px;
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .modal textarea {
+      width: 100%;
+      height: 110px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      resize: none;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181b;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div class="header-row">
+        <div>
+          <div class="subtitle"><span class="dot"></span>파데온 부스플래너 · 2026. 12. 05</div>
+          <a href="https://witchform.com/w/festa/booth/2026phaidei" target="_blank" rel="noopener noreferrer" class="main-title">
+            사랑의 MVP는 누구지? ↗
+          </a>
+        </div>
+        <div class="header-actions">
+          <button class="btn-sm primary" onclick="quickBackup()">빠른 백업</button>
+          <button class="btn-sm" onclick="openBackupModal()">백업/복원</button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-card pre">
+          <div class="sum-top">
+            <span>선입금 수령</span>
+            <span id="preCountText">0 / 0개</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="preProgress"></div></div>
+          <div class="sum-sub">
+            <span id="preBoothText">선입금 0곳</span>
+            <span id="preSumText">0원</span>
+          </div>
+        </div>
+        <div class="sum-card onsite">
+          <div class="sum-top">
+            <span>총 행사 예산</span>
+            <span id="onsiteBoothText">현장 0곳</span>
+          </div>
+          <div class="sum-main" id="totalBudgetText">0원</div>
+          <div class="sum-sub">
+            <span id="onsiteTotalText">현장: 0원</span>
+            <span id="onsiteRemainText">남음: 0원</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="부스번호(파01), 부스명, 품목명 검색..." oninput="render()" />
+      </div>
+    </div>
+
+    <div class="sticky-tabs">
+      <div class="tab-scroll" id="filterTabs">
+        <button class="tab-btn active" data-filter="ALL" onclick="setFilter('ALL')">전체</button>
+        <button class="tab-btn" data-filter="CHECKED" onclick="setFilter('CHECKED')">내 체크만</button>
+        <button class="tab-btn" data-filter="PRE" onclick="setFilter('PRE')">선입금</button>
+        <button class="tab-btn" data-filter="ONSITE" onclick="setFilter('ONSITE')">현장판매</button>
+        <button class="tab-btn" data-filter="UNDONE" onclick="setFilter('UNDONE')">미완료만</button>
+        <div class="tab-divider"></div>
+        <button class="tab-btn" data-filter="파" onclick="setFilter('파')">파</button>
+        <button class="tab-btn" data-filter="멸" onclick="setFilter('멸')">멸</button>
+        <button class="tab-btn" data-filter="C" onclick="setFilter('C')">C</button>
+        <button class="tab-btn" data-filter="P" onclick="setFilter('P')">P</button>
+        <button class="tab-btn" data-filter="주최" onclick="setFilter('주최')">주최</button>
+      </div>
+    </div>
+
+    <div class="list-meta">
+      <span id="listCountText">표시된 부스 40개 / 전체 40개</span>
+      <span>부스명 터치 시 메모/수정</span>
+    </div>
+
+    <div class="booth-list" id="boothList"></div>
+  </div>
+
+  <!-- 백업/복원 모달 -->
+  <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeBackupModal()">
+    <div class="modal">
+      <h3>데이터 백업 및 복원</h3>
+      <p>아래 백업 코드를 복사해 카카오톡 나와의 채팅 등에 보관해 두시면, 언제든 붙여넣어 입력 내역을 복원할 수 있습니다.</p>
+      <textarea id="backupTextarea" placeholder="여기에 백업 코드를 붙여넣으세요..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeBackupModal()">닫기</button>
+        <button class="btn-sm" onclick="copyBackupText()">코드 복사</button>
+        <button class="btn-sm primary" onclick="restoreBackupText()">복원하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const INITIAL_BOOTHS = [
+      { id: "파01", zone: "파", name: "돼지와 함께 춤을 ~춤추는 피기논~" },
+      { id: "파02", zone: "파", name: "돼지와 함께 춤을 ~춤추는 마이돼지~" },
+      { id: "파03", zone: "파", name: "앰포리어스 러브버그 비상대책위원회" },
+      { id: "파04", zone: "파", name: "파마두부덮밥" },
+      { id: "파05", zone: "파", name: "OKHEMA AIR | PHA ✈️ MYD" },
+      { id: "파06", zone: "파", name: "PHA-MYD BOARDING NOW" },
+      { id: "파07", zone: "파", name: "33550336번 반복해도 2691만큼 사랑해" },
+      { id: "파08", zone: "파", name: "내 손안의 장수팡뎅이" },
+      { id: "파09", zone: "파", name: "이상한 파이데이 나라" },
+      { id: "멸01", zone: "멸", name: "흉추끌어치기한판승부" },
+      { id: "멸02", zone: "멸", name: "걸어서 파데속으로" },
+      { id: "멸03", zone: "멸", name: "크렘노스 전통 연하 길들이는 방법론" },
+      { id: "멸04", zone: "멸", name: "햄버거이신분 햄버거무료" },
+      { id: "멸05", zone: "멸", name: "파데의 맛 TV" },
+      { id: "멸06", zone: "멸", name: "크렘노스 국민청원 ❮왕세자비를 탄핵시켜주세요❯" },
+      { id: "멸07", zone: "멸", name: "ドキ？토끼！" },
+      { id: "멸08", zone: "멸", name: "밥먹어" },
+      { id: "멸09", zone: "멸", name: "파이논님이랑 마이데이님 저쪽에서 뽀뽀하시던데요" },
+      { id: "멸10", zone: "멸", name: "우당탕탕 파이데이" },
+      { id: "C01", zone: "C", name: "천벌의 짱" },
+      { id: "C02", zone: "C", name: "마이데이가 저를 동결건조하고 싶다는데 무슨 뜻인인가요?" },
+      { id: "C03", zone: "C", name: "앰퍼리어스 본점" },
+      { id: "C04", zone: "C", name: "얘들아너네는파이데이가너무좋을때어떻게했어" },
+      { id: "C05", zone: "C", name: "뽀뽀하는 키메라둘" },
+      { id: "C06", zone: "C", name: "파이데이 잡화점 정상영업중" },
+      { id: "C07", zone: "C", name: "가바니포로 금서구역에 다시 한 번 데려가줄래?" },
+      { id: "C08", zone: "C", name: "이제 누가 분쟁해주냐" },
+      { id: "C09", zone: "C", name: "그건 아무래도 네 잘못이겠지" },
+      { id: "C10", zone: "C", name: "밥 줘, 마이데이" },
+      { id: "C11", zone: "C", name: "순정파데" },
+      { id: "P01", zone: "P", name: "흉추를 노리는 파이논 발견.." },
+      { id: "P02", zone: "P", name: "파이논, 슈퍼까지 따라오면 가위바위보에서 이긴 의미가 없다" },
+      { id: "P03", zone: "P", name: "파데로oo보고싶은데, 그런건 내가 그려야해서 부스냄" },
+      { id: "P04", zone: "P", name: "무한야차지옥" },
+      { id: "P05", zone: "P", name: "피땀겨털" },
+      { id: "P06", zone: "P", name: "오크마게이유료제공참말사건" },
+      { id: "P07", zone: "P", name: "파데사랑단" },
+      { id: "P08", zone: "P", name: "SUGAR MILK" },
+      { id: "주최01", zone: "주최", name: "주최 부스" },
+      { id: "주최02", zone: "주최", name: "파이데이라는 커플... 헬스장에선 어떨까?" }
+    ];
+
+    const STORAGE_KEY = "pade_on_2026_planner_v1";
+    let currentFilter = "ALL";
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getBoothData(id) {
+      if (!state[id]) {
+        state[id] = {
+          customName: "",
+          memo: "",
+          preActive: false,
+          preItems: [],
+          onsiteActive: false,
+          onsiteItems: []
+        };
+      }
+      return state[id];
+    }
+
+    function togglePre(id) {
+      const d = getBoothData(id);
+      d.preActive = !d.preActive;
+      if (d.preActive && d.preItems.length === 0) {
+        d.preItems.push({ name: "", price: "", done: false });
+      }
+      saveState();
+      render();
+    }
+
+    function toggleOnsite(id) {
+      const d = getBoothData(id);
+      d.onsiteActive = !d.onsiteActive;
+      if (d.onsiteActive && d.onsiteItems.length === 0) {
+        d.onsiteItems.push({ name: "", price: "", done: false });
+      }
+      saveState();
+      render();
+    }
+
+    function addItem(id, type) {
+      const d = getBoothData(id);
+      if (type === "pre") d.preItems.push({ name: "", price: "", done: false });
+      else d.onsiteItems.push({ name: "", price: "", done: false });
+      saveState();
+      render();
+    }
+
+    function removeItem(id, type, idx) {
+      const d = getBoothData(id);
+      if (type === "pre") {
+        d.preItems.splice(idx, 1);
+        if (d.preItems.length === 0) d.preActive = false;
+      } else {
+        d.onsiteItems.splice(idx, 1);
+        if (d.onsiteItems.length === 0) d.onsiteActive = false;
+      }
+      saveState();
+      render();
+    }
+
+    function updateItem(id, type, idx, field, value) {
+      const d = getBoothData(id);
+      const list = type === "pre" ? d.preItems : d.onsiteItems;
+      if (list[idx]) {
+        list[idx][field] = value;
+        saveState();
+        updateSummary();
+        if (field === "done") render();
+      }
+    }
+
+    function editBoothMeta(id, defaultName) {
+      const d = getBoothData(id);
+      const newName = prompt("부스명을 수정하려면 입력하세요:", d.customName || defaultName);
+      if (newName !== null) {
+        d.customName = newName.trim() === defaultName ? "" : newName.trim();
+        const newMemo = prompt("부스 한줄 메모 (입금자명, 폼 번호 등):", d.memo || "");
+        if (newMemo !== null) d.memo = newMemo.trim();
+        saveState();
+        render();
+      }
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      render();
+    }
+
+    function formatWon(num) {
+      return Number(num || 0).toLocaleString("ko-KR") + "원";
+    }
+
+    function updateSummary() {
+      let preTotalItems = 0;
+      let preDoneItems = 0;
+      let preBoothCount = 0;
+      let preAmountSum = 0;
+
+      let onsiteBoothCount = 0;
+      let onsiteAmountSum = 0;
+      let onsiteRemainSum = 0;
+
+      INITIAL_BOOTHS.forEach(b => {
+        const d = state[b.id];
+        if (!d) return;
+        if (d.preActive && d.preItems.length > 0) {
+          preBoothCount++;
+          d.preItems.forEach(item => {
+            preTotalItems++;
+            if (item.done) preDoneItems++;
+            const p = parseInt(item.price, 10) || 0;
+            preAmountSum += p;
+          });
+        }
+        if (d.onsiteActive && d.onsiteItems.length > 0) {
+          onsiteBoothCount++;
+          d.onsiteItems.forEach(item => {
+            const p = parseInt(item.price, 10) || 0;
+            onsiteAmountSum += p;
+            if (!item.done) onsiteRemainSum += p;
+          });
+        }
+      });
+
+      document.getElementById("preCountText").textContent = `${preDoneItems} / ${preTotalItems}개`;
+      const pct = preTotalItems > 0 ? Math.round((preDoneItems / preTotalItems) * 100) : 0;
+      document.getElementById("preProgress").style.width = pct + "%";
+      document.getElementById("preBoothText").textContent = `선입금 ${preBoothCount}곳`;
+      document.getElementById("preSumText").textContent = formatWon(preAmountSum);
+
+      document.getElementById("onsiteBoothText").textContent = `현장 ${onsiteBoothCount}곳`;
+      document.getElementById("totalBudgetText").textContent = formatWon(preAmountSum + onsiteAmountSum);
+      document.getElementById("onsiteTotalText").textContent = `현장: ${formatWon(onsiteAmountSum)}`;
+      document.getElementById("onsiteRemainText").textContent = `남음: ${formatWon(onsiteRemainSum)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      updateSummary();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const listEl = document.getElementById("boothList");
+      let shownCount = 0;
+      let html = "";
+
+      INITIAL_BOOTHS.forEach(b => {
+        const d = state[b.id] || { customName: "", memo: "", preActive: false, preItems: [], onsiteActive: false, onsiteItems: [] };
+        const displayName = d.customName || b.name;
+        const hasAny = d.preActive || d.onsiteActive;
+        const hasUndone =
+          (d.preActive && d.preItems.some(i => !i.done)) ||
+          (d.onsiteActive && d.onsiteItems.some(i => !i.done));
+
+        if (currentFilter === "CHECKED" && !hasAny) return;
+        if (currentFilter === "PRE" && !d.preActive) return;
+        if (currentFilter === "ONSITE" && !d.onsiteActive) return;
+        if (currentFilter === "UNDONE" && !hasUndone) return;
+        if (["파", "멸", "C", "P", "주최"].includes(currentFilter) && b.zone !== currentFilter) return;
+
+        if (query) {
+          const itemNames = [
+            ...(d.preItems || []).map(i => i.name),
+            ...(d.onsiteItems || []).map(i => i.name)
+          ].join(" ").toLowerCase();
+          const target = `${b.id} ${displayName} ${d.memo || ""} ${itemNames}`.toLowerCase();
+          if (!target.includes(query)) return;
+        }
+
+        shownCount++;
+        const preSub = (d.preItems || []).reduce((acc, i) => acc + (parseInt(i.price, 10) || 0), 0);
+        const onsiteSub = (d.onsiteItems || []).reduce((acc, i) => acc + (parseInt(i.price, 10) || 0), 0);
+
+        html += `
+          <div class="booth-card ${hasAny ? "has-items" : ""}">
+            <div class="booth-head">
+              <span class="booth-code zone-${b.zone}">${b.id}</span>
+              <div class="booth-name" onclick="editBoothMeta('${b.id}', '${escapeHtml(b.name).replace(/'/g, "\'")}')">
+                ${escapeHtml(displayName)}
+                ${d.memo ? `<div class="booth-memo-text">📝 ${escapeHtml(d.memo)}</div>` : ""}
+              </div>
+            </div>
+            <div class="toggle-row">
+              <button class="toggle-btn ${d.preActive ? "active-pre" : ""}" onclick="togglePre('${b.id}')">
+                ${d.preActive ? "✓ 선입금 수령" : "+ 선입금 수령"}
+              </button>
+              <button class="toggle-btn ${d.onsiteActive ? "active-onsite" : ""}" onclick="toggleOnsite('${b.id}')">
+                ${d.onsiteActive ? "✓ 현장판매 구매" : "+ 현장판매 구매"}
+              </button>
+            </div>
+        `;
+
+        if (d.preActive) {
+          html += `
+            <div class="section-box">
+              <div class="section-title pre">
+                <span>선입금 수령 목록</span>
+                <span>소계 ${formatWon(preSub)}</span>
+              </div>
+              ${d.preItems.map((item, idx) => `
+                <div class="item-row">
+                  <input type="checkbox" class="item-check" ${item.done ? "checked" : ""}
+                    onchange="updateItem('${b.id}', 'pre', ${idx}, 'done', this.checked)" />
+                  <input type="text" class="item-input name ${item.done ? "done" : ""}" placeholder="수령 품목명"
+                    value="${escapeHtml(item.name)}"
+                    oninput="updateItem('${b.id}', 'pre', ${idx}, 'name', this.value)" />
+                  <input type="number" inputmode="numeric" class="item-input price ${item.done ? "done" : ""}" placeholder="가격"
+                    value="${escapeHtml(item.price)}"
+                    oninput="updateItem('${b.id}', 'pre', ${idx}, 'price', this.value)" />
+                  <button class="del-btn" onclick="removeItem('${b.id}', 'pre', ${idx})">×</button>
+                </div>
+              `).join("")}
+              <button class="add-item-btn" onclick="addItem('${b.id}', 'pre')">+ 선입금 품목 추가</button>
+            </div>
+          `;
+        }
+
+        if (d.onsiteActive) {
+          html += `
+            <div class="section-box">
+              <div class="section-title onsite">
+                <span>현장판매 구매 목록</span>
+                <span>소계 ${formatWon(onsiteSub)}</span>
+              </div>
+              ${d.onsiteItems.map((item, idx) => `
+                <div class="item-row">
+                  <input type="checkbox" class="item-check onsite" ${item.done ? "checked" : ""}
+                    onchange="updateItem('${b.id}', 'onsite', ${idx}, 'done', this.checked)" />
+                  <input type="text" class="item-input name ${item.done ? "done" : ""}" placeholder="구매할 품목명"
+                    value="${escapeHtml(item.name)}"
+                    oninput="updateItem('${b.id}', 'onsite', ${idx}, 'name', this.value)" />
+                  <input type="number" inputmode="numeric" class="item-input price ${item.done ? "done" : ""}" placeholder="가격"
+                    value="${escapeHtml(item.price)}"
+                    oninput="updateItem('${b.id}', 'onsite', ${idx}, 'price', this.value)" />
+                  <button class="del-btn" onclick="removeItem('${b.id}', 'onsite', ${idx})">×</button>
+                </div>
+              `).join("")}
+              <button class="add-item-btn" onclick="addItem('${b.id}', 'onsite')">+ 현장판매 품목 추가</button>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+      });
+
+      listEl.innerHTML = html;
+      document.getElementById("listCountText").textContent = `표시된 부스 ${shownCount}개 / 전체 ${INITIAL_BOOTHS.length}개`;
+    }
+
+    function encodeBackup() {
+      const json = JSON.stringify(state);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodeBackup(code) {
+      const json = decodeURIComponent(escape(atob(code.trim())));
+      return JSON.parse(json);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function quickBackup() {
+      const code = encodeBackup();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast("백업 코드가 클립보드에 복사되었습니다!");
+        }).catch(() => openBackupModal());
+      } else {
+        openBackupModal();
+      }
+    }
+
+    function openBackupModal() {
+      document.getElementById("backupTextarea").value = encodeBackup();
+      document.getElementById("backupModal").classList.add("open");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backupModal").classList.remove("open");
+    }
+
+    function copyBackupText() {
+      const ta = document.getElementById("backupTextarea");
+      ta.select();
+      document.execCommand("copy");
+      showToast("백업 코드가 복사되었습니다!");
+    }
+
+    function restoreBackupText() {
+      const code = document.getElementById("backupTextarea").value.trim();
+      if (!code) {
+        showToast("복원할 코드를 입력해 주세요.");
+        return;
+      }
+      try {
+        const parsed = decodeBackup(code);
+        if (parsed && typeof parsed === "object") {
+          state = parsed;
+          saveState();
+          render();
+          closeBackupModal();
+          showToast("데이터가 성공적으로 복원되었습니다!");
+        }
+      } catch (e) {
+        showToast("올바르지 않은 백업 코드입니다.");
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -35,10 +35,6 @@
       padding: 16px 16px 12px;
     }
     .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
       margin-bottom: 12px;
     }
     .subtitle {
@@ -66,27 +62,6 @@
       gap: 5px;
     }
     .main-title:hover { text-decoration: underline; }
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .btn-sm {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-sm.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
@@ -266,8 +241,9 @@
     }
     .toggle-btn.has-saved {
       background: #ffffff;
-      border-color: #cbd5e1;
+      border-color: #94a3b8;
       color: var(--text);
+      font-weight: 700;
     }
     .toggle-btn.active-pre {
       background: var(--accent-soft);
@@ -343,61 +319,6 @@
       width: 100%;
       margin-top: 2px;
     }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    }
-    .modal h3 { margin: 0 0 8px; font-size: 16px; }
-    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
-    .modal textarea {
-      width: 100%;
-      height: 110px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      font-family: monospace;
-      resize: none;
-      margin-bottom: 12px;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #18181b;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 60;
-      white-space: nowrap;
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -409,10 +330,6 @@
           <a href="https://witchform.com/w/festa/booth/2026phaidei" target="_blank" rel="noopener noreferrer" class="main-title">
             사랑의 MVP는 누구지? ↗
           </a>
-        </div>
-        <div class="header-actions">
-          <button class="btn-sm primary" onclick="quickBackup()">빠른 백업</button>
-          <button class="btn-sm" onclick="openBackupModal()">백업/복원</button>
         </div>
       </div>
 
@@ -469,21 +386,6 @@
 
     <div class="booth-list" id="boothList"></div>
   </div>
-
-  <div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeBackupModal()">
-    <div class="modal">
-      <h3>데이터 백업 및 복원</h3>
-      <p>아래 백업 코드를 복사해 카카오톡 나와의 채팅 등에 보관해 두시면, 언제든 붙여넣어 입력 내역을 복원할 수 있습니다.</p>
-      <textarea id="backupTextarea" placeholder="여기에 백업 코드를 붙여넣으세요..."></textarea>
-      <div class="modal-actions">
-        <button class="btn-sm" onclick="closeBackupModal()">닫기</button>
-        <button class="btn-sm" onclick="copyBackupText()">코드 복사</button>
-        <button class="btn-sm primary" onclick="restoreBackupText()">복원하기</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
 
   <script>
     const INITIAL_BOOTHS = [
@@ -640,14 +542,9 @@
       return Number(num || 0).toLocaleString("ko-KR") + "원";
     }
 
-    function hasRegisteredItems(items) {
-      return Array.isArray(items) && items.some(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
-    }
-
-    function countRegisteredItems(items) {
-      if (!Array.isArray(items)) return 0;
-      const valid = items.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
-      return valid.length > 0 ? valid.length : items.length;
+    function getValidItems(items) {
+      if (!Array.isArray(items)) return [];
+      return items.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
     }
 
     function updateSummary() {
@@ -663,7 +560,7 @@
       INITIAL_BOOTHS.forEach(b => {
         const d = state[b.id];
         if (!d) return;
-        const preValid = (d.preItems || []).filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
+        const preValid = getValidItems(d.preItems);
         if (preValid.length > 0) {
           preBoothCount++;
           preValid.forEach(item => {
@@ -673,7 +570,7 @@
             preAmountSum += p;
           });
         }
-        const onsiteValid = (d.onsiteItems || []).filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0));
+        const onsiteValid = getValidItems(d.onsiteItems);
         if (onsiteValid.length > 0) {
           onsiteBoothCount++;
           onsiteValid.forEach(item => {
@@ -715,15 +612,15 @@
         const d = state[b.id] || { customName: "", memo: "", preActive: false, preItems: [], onsiteActive: false, onsiteItems: [] };
         const displayName = d.customName || b.name;
 
-        const preHasSaved = hasRegisteredItems(d.preItems);
-        const onsiteHasSaved = hasRegisteredItems(d.onsiteItems);
-        const preCount = preHasSaved ? d.preItems.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0)).length : 0;
-        const onsiteCount = onsiteHasSaved ? d.onsiteItems.filter(i => (i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0)).length : 0;
+        const preValid = getValidItems(d.preItems);
+        const onsiteValid = getValidItems(d.onsiteItems);
+        const preHasSaved = preValid.length > 0;
+        const onsiteHasSaved = onsiteValid.length > 0;
 
         const hasAny = d.preActive || d.onsiteActive || preHasSaved || onsiteHasSaved;
         const hasUndone =
-          ((d.preItems || []).some(i => !i.done && ((i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0)))) ||
-          ((d.onsiteItems || []).some(i => !i.done && ((i.name && i.name.trim() !== "") || (parseInt(i.price, 10) > 0))));
+          preValid.some(i => !i.done) ||
+          onsiteValid.some(i => !i.done);
 
         if (currentFilter === "CHECKED" && !hasAny) return;
         if (currentFilter === "PRE" && !(d.preActive || preHasSaved)) return;
@@ -746,8 +643,8 @@
 
         const preBtnClass = d.preActive ? "active-pre" : (preHasSaved ? "has-saved" : "");
         const onsiteBtnClass = d.onsiteActive ? "active-onsite" : (onsiteHasSaved ? "has-saved" : "");
-        const preLabel = `${d.preActive ? "✓ 선입금 수령" : "+ 선입금 수령"}${preHasSaved ? ` (${preCount})` : ""}`;
-        const onsiteLabel = `${d.onsiteActive ? "✓ 현장판매 구매" : "+ 현장판매 구매"}${onsiteHasSaved ? ` (${onsiteCount})` : ""}`;
+        const preLabel = `${d.preActive ? "✓ 선입금 수령" : "+ 선입금 수령"}${preHasSaved ? ` (${preValid.length})` : ""}`;
+        const onsiteLabel = `${d.onsiteActive ? "✓ 현장판매 구매" : "+ 현장판매 구매"}${onsiteHasSaved ? ` (${onsiteValid.length})` : ""}`;
 
         html += `
           <div class="booth-card ${hasAny ? "has-items" : ""}">
@@ -819,70 +716,6 @@
 
       listEl.innerHTML = html;
       document.getElementById("listCountText").textContent = `표시된 부스 ${shownCount}개 / 전체 ${INITIAL_BOOTHS.length}개`;
-    }
-
-    function encodeBackup() {
-      const json = JSON.stringify(state);
-      return btoa(unescape(encodeURIComponent(json)));
-    }
-
-    function decodeBackup(code) {
-      const json = decodeURIComponent(escape(atob(code.trim())));
-      return JSON.parse(json);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
-    }
-
-    function quickBackup() {
-      const code = encodeBackup();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => {
-          showToast("백업 코드가 클립보드에 복사되었습니다!");
-        }).catch(() => openBackupModal());
-      } else {
-        openBackupModal();
-      }
-    }
-
-    function openBackupModal() {
-      document.getElementById("backupTextarea").value = encodeBackup();
-      document.getElementById("backupModal").classList.add("open");
-    }
-
-    function closeBackupModal() {
-      document.getElementById("backupModal").classList.remove("open");
-    }
-
-    function copyBackupText() {
-      const ta = document.getElementById("backupTextarea");
-      ta.select();
-      document.execCommand("copy");
-      showToast("백업 코드가 복사되었습니다!");
-    }
-
-    function restoreBackupText() {
-      const code = document.getElementById("backupTextarea").value.trim();
-      if (!code) {
-        showToast("복원할 코드를 입력해 주세요.");
-        return;
-      }
-      try {
-        const parsed = decodeBackup(code);
-        if (parsed && typeof parsed === "object") {
-          state = parsed;
-          saveState();
-          render();
-          closeBackupModal();
-          showToast("데이터가 성공적으로 복원되었습니다!");
-        }
-      } catch (e) {
-        showToast("올바르지 않은 백업 코드입니다.");
-      }
     }
 
     render();
